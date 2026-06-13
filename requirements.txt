@@ -1,0 +1,7 @@
+openai
+rich
+typer
+InquirerPy
+python-dotenv
+SQLAlchemy
+

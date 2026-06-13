@@ -1,0 +1,8 @@
+{
+  "application_name": "PyMate",
+  "chat_model": "gpt-5.5",
+  "embedding_model": "text-embedding-3-small",
+  "database_path": "data/pymate.db",
+  "log_level": "INFO"
+}
+
