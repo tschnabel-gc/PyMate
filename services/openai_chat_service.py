@@ -17,10 +17,12 @@ class OpenAIChatService:
         self,
         api_key: str | None,
         model: str,
+        instructions: str,
         logger: logging.Logger,
     ) -> None:
         self._api_key = api_key
         self._model = model
+        self._instructions = instructions
         self._logger = logger
 
     def stream_chat(self, prompt: str) -> Iterator[str]:
@@ -36,6 +38,7 @@ class OpenAIChatService:
             client = OpenAI(api_key=self._api_key)
             stream = client.responses.create(
                 model=self._model,
+                instructions=self._instructions,
                 input=prompt,
                 stream=True,
             )
@@ -45,4 +48,3 @@ class OpenAIChatService:
         except OpenAIError as error:
             self._logger.exception("OpenAI chat request failed")
             raise ChatServiceError(f"OpenAI request failed: {error}") from error
-

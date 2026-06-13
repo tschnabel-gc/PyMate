@@ -43,6 +43,7 @@ class ApplicationContainer:
         self.chat_service = OpenAIChatService(
             api_key=api_key,
             model=self.config.chat_model,
+            instructions=self.config.instructions,
             logger=self.logger,
         )
         embedding_service = EmbeddingService(
@@ -57,18 +58,34 @@ class ApplicationContainer:
 
 
 def run_chat(container: ApplicationContainer, prompt: str | None = None) -> None:
-    prompt = prompt or container.console.ask("Your prompt:")
-    container.console.show_title("Chat", prompt)
-    try:
-        container.console.stream(container.chat_service.stream_chat(prompt))
-    except ChatServiceError as error:
-        container.console.error(str(error))
+    next_prompt = prompt
+    container.console.clear()
+    container.console.show_title("Chat", "Enter q or quit to return to the main menu")
+    container.console.info(
+        "Na endlich. Dann sehen wir mal, was du diesmal nicht allein hinbekommst."
+    )
+
+    while True:
+        current_prompt = next_prompt or container.console.ask("Your prompt:")
+        next_prompt = None
+
+        if current_prompt.strip().lower() in {"q", "quit"}:
+            return
+
+        try:
+            container.console.stream(
+                container.chat_service.stream_chat(current_prompt)
+            )
+        except ChatServiceError as error:
+            container.console.error(str(error))
 
 
 def run_memory_menu(container: ApplicationContainer) -> None:
     while True:
+        container.console.clear()
+        container.console.show_title("Memories", "Manage stored information")
         choice = container.console.choose(
-            "Memories",
+            "Choose an option",
             [
                 "List memories",
                 "Add memory",
@@ -79,6 +96,10 @@ def run_memory_menu(container: ApplicationContainer) -> None:
         )
         if choice == "Back":
             return
+
+        container.console.clear()
+        container.console.show_title("Memories", choice)
+
         if choice == "List memories":
             container.console.show_memories(container.memory_service.list_memories())
         elif choice == "Add memory":
@@ -97,6 +118,7 @@ def run_memory_menu(container: ApplicationContainer) -> None:
                 memory_id = int(raw_id)
             except ValueError:
                 container.console.error("Memory ID must be a number.")
+                container.console.pause()
                 continue
             if container.console.confirm(f"Delete memory {memory_id}?"):
                 deleted = container.memory_service.delete_memory(memory_id)
@@ -107,6 +129,8 @@ def run_memory_menu(container: ApplicationContainer) -> None:
             container.memory_service.search_memories(query)
             container.console.warning("Semantic memory search is prepared but not implemented yet.")
 
+        container.console.pause()
+
 
 def run_settings(container: ApplicationContainer) -> None:
     config = container.config
@@ -114,19 +138,22 @@ def run_settings(container: ApplicationContainer) -> None:
         f"""# Settings
 
 - **Chat model:** `{config.chat_model}`
+- **Instructions:** {config.instructions}
 - **Embedding model:** `{config.embedding_model}`
 - **Database:** `{config.database_path}`
 - **Log level:** `{config.log_level}`
 - **API key configured:** `{'yes' if EnvLoader.get_openai_api_key() else 'no'}`
 """
     )
+    container.console.pause()
 
 
 def run_main_menu(container: ApplicationContainer) -> None:
-    container.console.show_title("PyMate", "Your extensible console assistant")
     while True:
+        container.console.clear()
+        container.console.show_title("PyMate", "Your extensible console assistant")
         choice = container.console.choose(
-            "Main menu",
+            "Choose an option",
             ["Chat", "Memories", "Settings", "Exit"],
         )
         if choice == "Chat":
@@ -160,5 +187,5 @@ def memories() -> None:
 
 
 if __name__ == "__main__":
+    Console().clear()
     app()
-

@@ -10,6 +10,7 @@ from typing import Any
 class AppConfig:
     application_name: str
     chat_model: str
+    instructions: str
     embedding_model: str
     database_path: str
     log_level: str
@@ -20,7 +21,8 @@ class ConfigLoader:
 
     DEFAULT_CONFIG: dict[str, Any] = {
         "application_name": "PyMate",
-        "chat_model": "gpt-5.5",
+        "chat_model": "gpt-4.1",
+        "instructions": "Du bist mein persönlicher Agent – mit trockenem Humor.",
         "embedding_model": "text-embedding-3-small",
         "database_path": "data/pymate.db",
         "log_level": "INFO",
@@ -45,4 +47,3 @@ class ConfigLoader:
             json.dumps(self.DEFAULT_CONFIG, indent=2) + "\n",
             encoding="utf-8",
         )
-

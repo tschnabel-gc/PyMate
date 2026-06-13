@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+import os
 
 from InquirerPy import inquirer
 from rich.console import Console as RichConsole
 from rich.markdown import Markdown
-from rich.panel import Panel
+from rich.rule import Rule
 from rich.table import Table
 
 from models.memory_item import MemoryItem
@@ -18,7 +19,15 @@ class Console:
         self._console = RichConsole()
 
     def show_title(self, title: str, subtitle: str | None = None) -> None:
-        self._console.print(Panel(subtitle or title, title=title, border_style="cyan"))
+        self._console.print(Rule(f"[bold cyan]{title}[/bold cyan]", style="cyan"))
+        if subtitle:
+            self._console.print(f"[dim]{subtitle}[/dim]\n")
+
+    def clear(self) -> None:
+        os.system("cls" if os.name == "nt" else "clear")
+
+    def pause(self, message: str = "Press Enter to continue...") -> None:
+        self._console.input(f"[dim]{message}[/dim]")
 
     def info(self, message: str) -> None:
         self._console.print(f"[cyan]{message}[/cyan]")
@@ -44,7 +53,16 @@ class Console:
         return "".join(parts)
 
     def choose(self, message: str, choices: list[str]) -> str:
-        return str(inquirer.select(message=message, choices=choices).execute())
+        return str(
+            inquirer.select(
+                message=message,
+                choices=choices,
+                qmark="",
+                amark="",
+                pointer="›",
+                instruction="(arrow keys, Enter)",
+            ).execute()
+        )
 
     def ask(self, message: str, default: str = "") -> str:
         return str(inquirer.text(message=message, default=default).execute())
@@ -70,4 +88,3 @@ class Console:
         if count == 0:
             table.add_row("-", "No memories stored", "-", "-")
         self._console.print(table)
-
