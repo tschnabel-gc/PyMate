@@ -61,9 +61,11 @@ def run_chat(container: ApplicationContainer, prompt: str | None = None) -> None
     next_prompt = prompt
     container.console.clear()
     container.console.show_title("Chat", "Enter q or quit to return to the main menu")
-    container.console.info(
-        "Na endlich. Dann sehen wir mal, was du diesmal nicht allein hinbekommst."
-    )
+
+    try:
+        container.console.stream(container.chat_service.stream_greeting())
+    except ChatServiceError as error:
+        container.console.error(str(error))
 
     while True:
         current_prompt = next_prompt or container.console.ask("Your prompt:")

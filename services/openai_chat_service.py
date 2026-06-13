@@ -13,6 +13,12 @@ class ChatServiceError(RuntimeError):
 class OpenAIChatService:
     """Streams text responses from the OpenAI Responses API."""
 
+    GREETING_PROMPT = (
+        "Begrüße Tim mit genau einem kurzen Satz. Die Begrüßung soll jedes Mal "
+        "anders, trocken-humorvoll und leicht abfällig sein, aber nicht verletzend. "
+        "Stelle keine Frage."
+    )
+
     def __init__(
         self,
         api_key: str | None,
@@ -26,6 +32,13 @@ class OpenAIChatService:
         self._logger = logger
 
     def stream_chat(self, prompt: str) -> Iterator[str]:
+        return self._stream_response(prompt)
+
+    def stream_greeting(self) -> Iterator[str]:
+        """Stream a short, varied greeting for a new chat session."""
+        return self._stream_response(self.GREETING_PROMPT)
+
+    def _stream_response(self, prompt: str) -> Iterator[str]:
         if not prompt.strip():
             raise ChatServiceError("Please enter a non-empty prompt.")
         if not self._api_key:
